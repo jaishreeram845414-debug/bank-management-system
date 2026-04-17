@@ -1,0 +1,184 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Structure for transaction (Stack)
+struct Transaction {
+    char type[10];
+    float amount;
+    struct Transaction* next;
+};
+
+// Structure for Bank Account (Linked List)
+struct Account {
+    int accNo;
+    char name[50];
+    float balance;
+    struct Transaction* top; // stack for transactions
+    struct Account* next;
+};
+
+struct Account* head = NULL;
+
+// Create Account
+void createAccount() {
+    struct Account* newAcc = (struct Account*)malloc(sizeof(struct Account));
+
+    printf("Enter Account Number: ");
+    scanf("%d", &newAcc->accNo);
+
+    printf("Enter Name: ");
+    scanf("%s", newAcc->name);
+
+    newAcc->balance = 0;
+    newAcc->top = NULL;
+    newAcc->next = head;
+    head = newAcc;
+
+    printf("Account Created Successfully!\n");
+}
+
+// Find Account
+struct Account* findAccount(int accNo) {
+    struct Account* temp = head;
+    while (temp != NULL) {
+        if (temp->accNo == accNo)
+            return temp;
+        temp = temp->next;
+    }
+    return NULL;
+}
+
+// Push transaction (Stack)
+void push(struct Account* acc, char type[], float amount) {
+    struct Transaction* newT = (struct Transaction*)malloc(sizeof(struct Transaction));
+    strcpy(newT->type, type);
+    newT->amount = amount;
+    newT->next = acc->top;
+    acc->top = newT;
+}
+
+// Deposit
+void deposit() {
+    int accNo;
+    float amount;
+    printf("Enter Account Number: ");
+    scanf("%d", &accNo);
+
+    struct Account* acc = findAccount(accNo);
+    if (acc == NULL) {
+        printf("Account not found!\n");
+        return;
+    }
+
+    printf("Enter Amount: ");
+    scanf("%f", &amount);
+
+    acc->balance += amount;
+    push(acc, "Deposit", amount);
+
+    printf("Deposit Successful!\n");
+}
+
+// Withdraw
+void withdraw() {
+    int accNo;
+    float amount;
+    printf("Enter Account Number: ");
+    scanf("%d", &accNo);
+
+    struct Account* acc = findAccount(accNo);
+    if (acc == NULL) {
+        printf("Account not found!\n");
+        return;
+    }
+
+    printf("Enter Amount: ");
+    scanf("%f", &amount);
+
+    if (acc->balance < amount) {
+        printf("Insufficient Balance!\n");
+        return;
+    }
+
+    acc->balance -= amount;
+    push(acc, "Withdraw", amount);
+
+    printf("Withdrawal Successful!\n");
+}
+
+// Check Balance
+void checkBalance() {
+    int accNo;
+    printf("Enter Account Number: ");
+    scanf("%d", &accNo);
+
+    struct Account* acc = findAccount(accNo);
+    if (acc == NULL) {
+        printf("Account not found!\n");
+        return;
+    }
+
+    printf("Balance: %.2f\n", acc->balance);
+}
+
+// Transaction History
+void showTransactions() {
+    int accNo;
+    printf("Enter Account Number: ");
+    scanf("%d", &accNo);
+
+    struct Account* acc = findAccount(accNo);
+    if (acc == NULL) {
+        printf("Account not found!\n");
+        return;
+    }
+
+    struct Transaction* temp = acc->top;
+
+    printf("Transaction History:\n");
+    while (temp != NULL) {
+        printf("%s: %.2f\n", temp->type, temp->amount);
+        temp = temp->next;
+    }
+}
+// Display All Accounts
+void displayAccounts() {
+    struct Account* temp = head;
+
+    while (temp != NULL) {
+        printf("\nAccNo:%d Name:%s Balance:%.2f\n",
+               temp->accNo, temp->name, temp->balance);
+        temp = temp->next;
+    }
+}
+
+// Main Function
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n--- BANK MENU ---");
+        printf("\n1.Create Account");
+        printf("\n2.Deposit");
+        printf("\n3.Withdraw");
+        printf("\n4.Check Balance");
+        printf("\n5.Transaction History");
+        printf("\n6.Display Accounts");
+        printf("\n7.Exit");
+
+        printf("\nEnter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: createAccount(); break;
+            case 2: deposit(); break;
+            case 3: withdraw(); break;
+            case 4: checkBalance(); break;
+            case 5: showTransactions(); break;
+            case 6: displayAccounts(); break;
+            case 7: exit(0);
+            default: printf("Invalid Choice!\n");
+        }
+    }
+}
